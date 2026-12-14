@@ -1,0 +1,48 @@
+.k2loc-admin { max-width: 1100px; }
+.k2loc-admin .k2loc-rows { display: flex; flex-direction: column; gap: 16px; }
+.k2loc-admin .k2loc-row {
+	margin: 0;
+	padding: 12px 16px 4px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 6px;
+}
+.k2loc-admin .k2loc-row.has-error { border-color: #d63638; }
+.k2loc-admin .k2loc-row.is-deleting { opacity: .6; border-style: dashed; }
+.k2loc-admin .k2loc-row legend { padding: 0 6px; font-size: 14px; }
+.k2loc-admin .k2loc-badge {
+	display: inline-block;
+	margin-left: 6px;
+	padding: 1px 8px;
+	border-radius: 10px;
+	background: #f0f0f1;
+	font-size: 12px;
+}
+.k2loc-admin .k2loc-row__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 4px 0 8px; }
+.k2loc-admin .k2loc-move[aria-disabled="true"] { opacity: .5; }
+.k2loc-admin .k2loc-check--delete { color: #b32d2e; }
+.k2loc-admin .k2loc-row__fields {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+	gap: 0 16px;
+}
+.k2loc-admin .k2loc-field { margin: 0 0 12px; }
+.k2loc-admin .k2loc-field--wide { grid-column: span 2; }
+.k2loc-admin .k2loc-field label { display: block; font-weight: 600; margin-bottom: 3px; }
+.k2loc-admin .k2loc-field input[type="text"],
+.k2loc-admin .k2loc-field input[type="tel"],
+.k2loc-admin .k2loc-field input[type="url"] { width: 100%; }
+.k2loc-admin .k2loc-field .description { display: block; margin-top: 3px; }
+.k2loc-admin .k2loc-field.has-error input { border-color: #d63638; }
+.k2loc-admin .k2loc-error { display: block; margin-top: 3px; color: #b32d2e; font-weight: 600; }
+.k2loc-admin .k2loc-field--color .k2loc-color-wrap { display: inline-flex; align-items: center; gap: 8px; }
+.k2loc-admin .k2loc-field--color input[type="text"] { width: 10em; }
+.k2loc-admin .k2loc-color-swatch { width: 40px; height: 30px; padding: 0 2px; }
+.k2loc-admin .k2loc-add details { margin-top: 16px; }
+.k2loc-admin .k2loc-add summary { cursor: pointer; font-weight: 600; margin-bottom: 8px; }
+.k2loc-admin .k2loc-dirty { margin-left: 10px; color: #996800; font-weight: 600; }
+.k2loc-admin .k2loc-codes td { vertical-align: middle; }
+.k2loc-admin .k2loc-code { font-family: Menlo, Consolas, monospace; }
+@media (max-width: 600px) {
+	.k2loc-admin .k2loc-field--wide { grid-column: auto; }
+}
