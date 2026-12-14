@@ -31,7 +31,7 @@ Optional attributes are `heading="h2|h3|h4|h5|h6|p|div"` (card title tag, defaul
 
 ## Installation
 
-1. Download `k2-locations-1.0.0.zip` from [Releases](../../releases).
+1. Download `k2-locations-1.0.1.zip` from [Releases](../../releases).
 2. Go to **Plugins → Add New Plugin → Upload Plugin**, then activate.
 3. Add locations in **Settings → Locations**, or import a JSON file in the format the Export button produces.
 4. Place the shortcode. If you used an inline map snippet before, remove it so the map isn't shown twice.
@@ -40,9 +40,12 @@ Optional attributes are `heading="h2|h3|h4|h5|h6|p|div"` (card title tag, defaul
 
 - `k2loc_tile_layer`: switch the tile provider. The default OpenStreetMap tiles are for light use only (see the OSMF tile usage policy). Return `['url' => …, 'attribution' => …, 'options' => ['maxZoom' => 19]]`.
 - `k2loc_leaflet_handle`: the Leaflet script handle to depend on. It defaults to a `leaflet` handle already registered by another plugin, otherwise the bundled copy.
-- CSS custom properties on `.k2loc`: `--k2loc-accent`, `--k2loc-card-bg`, `--k2loc-radius`, `--k2loc-gap`, `--k2loc-tile-filter`.
+- CSS custom properties on `.k2loc`: `--k2loc-accent`, `--k2loc-card-bg`, `--k2loc-radius`, `--k2loc-gap`, `--k2loc-card-gap`, `--k2loc-card-min` (minimum card width, default 230px), `--k2loc-tile-filter`.
 
 ## Changelog
+
+### 1.0.1
+- More compact cards: 2×2 grid beside the map on desktop, number on the title line, tighter padding and text. The map-and-cards block is about half as tall.
 
 ### 1.0.0
 - Initial release.

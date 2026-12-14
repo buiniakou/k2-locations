@@ -3,7 +3,7 @@ Contributors: Yahor Buiniakou (K2 Analytics)
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 
 One ordered list of office locations per site, shown as a Leaflet map with cards, a card list or a compact footer.
@@ -35,13 +35,16 @@ k2loc_tile_layer: change the tile provider (recommended for higher traffic; the 
 
 k2loc_leaflet_handle: script handle of Leaflet to depend on. Defaults to an already registered "leaflet" handle if another plugin provides one, otherwise the bundled Leaflet 1.9.4.
 
-CSS custom properties on .k2loc: --k2loc-accent, --k2loc-card-bg, --k2loc-radius, --k2loc-gap, --k2loc-tile-filter.
+CSS custom properties on .k2loc: --k2loc-accent, --k2loc-card-bg, --k2loc-radius, --k2loc-gap, --k2loc-card-gap, --k2loc-card-min (minimum card width before cards wrap to fewer columns, default 230px), --k2loc-tile-filter.
 
 == Third-party ==
 
 Leaflet 1.9.4, BSD-2-Clause, bundled in assets/vendor/leaflet (see LICENSE there).
 
 == Changelog ==
+
+= 1.0.1 =
+* More compact cards: cards flow into a 2×2 grid beside the map on desktop, the number sits on the title line, tighter padding and text. Map minimum height 320px. The map-and-cards block is about half as tall.
 
 = 1.0.0 =
 * First release.

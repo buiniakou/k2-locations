@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       K2 Locations
  * Description:       One ordered list of office locations per site, shown as a Leaflet map with cards, a list or a compact footer via the [k2_locations] shortcode.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            Yahor Buiniakou / K2 Analytics
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'K2LOC_VERSION', '1.0.0' );
+define( 'K2LOC_VERSION', '1.0.1' );
 define( 'K2LOC_FILE', __FILE__ );
 define( 'K2LOC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'K2LOC_URL', plugin_dir_url( __FILE__ ) );

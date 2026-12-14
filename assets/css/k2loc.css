@@ -4,8 +4,10 @@
 	--k2loc-accent: #196bd7;
 	--k2loc-accent-dark: #123f80;
 	--k2loc-card-bg: #f3f5f7;
-	--k2loc-radius: 18px;
+	--k2loc-radius: 16px;
 	--k2loc-gap: 24px;
+	--k2loc-card-gap: 12px;
+	--k2loc-card-min: 230px;
 	--k2loc-text: inherit;
 	--k2loc-tile-filter: grayscale(1) contrast(.69) brightness(1.22);
 	box-sizing: border-box;
@@ -40,7 +42,7 @@
 .k2loc__map {
 	position: relative;
 	width: 100%;
-	min-height: 360px;
+	min-height: 320px;
 	border-radius: var(--k2loc-radius);
 	overflow: hidden;
 	isolation: isolate;
@@ -61,27 +63,25 @@
 /* Without JavaScript, Leaflet or coordinates the map is hidden; cards remain. */
 .k2loc--static .k2loc__map { display: none; }
 .k2loc--static .k2loc__inner { grid-template-columns: minmax(0, 1fr); }
-.k2loc--static .k2loc-cards,
-.k2loc--list .k2loc-cards {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-}
 
 /* ---------- Cards ---------- */
 .k2loc .k2loc-cards {
 	list-style: none;
 	margin: 0;
 	padding: 0;
-	display: flex;
-	flex-direction: column;
-	gap: 16px;
+	/* Cards flow into as many columns as fit (2×2 beside the map on desktop). */
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--k2loc-card-min)), 1fr));
+	align-content: start;
+	gap: var(--k2loc-card-gap);
 }
 .k2loc .k2loc-card {
-	display: flex;
-	align-items: flex-start;
-	gap: 14px;
+	/* Number sits on the title line so address and links get the full card width. */
+	position: relative;
+	display: block;
 	margin: 0;
-	padding: 18px 20px;
+	padding: 12px 14px;
+	font-size: .875em;
 	background: var(--k2loc-card-bg);
 	border: 2px solid transparent;
 	border-radius: var(--k2loc-radius);
@@ -92,12 +92,14 @@
 .k2loc .k2loc-card.is-active { border-color: var(--k2loc-accent); }
 
 .k2loc .k2loc-card__num {
-	flex: 0 0 auto;
+	position: absolute;
+	top: 12px;
+	left: 14px;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 34px;
-	height: 34px;
+	width: 28px;
+	height: 28px;
 	min-height: 0;
 	margin: 0;
 	padding: 0;
@@ -107,7 +109,7 @@
 	color: #fff;
 	font: inherit;
 	font-weight: 700;
-	font-size: 16px;
+	font-size: 14px;
 	line-height: 1;
 	letter-spacing: 0;
 	text-transform: none;
@@ -120,34 +122,37 @@
 	outline: 3px solid var(--k2loc-accent);
 	outline-offset: 3px;
 }
-.k2loc .k2loc-card__body { min-width: 0; flex: 1 1 auto; }
+.k2loc .k2loc-card__body { min-width: 0; }
 .k2loc .k2loc-card__title {
-	margin: 4px 0 6px;
-	padding: 0;
-	font-size: 1.125em;
-	line-height: 1.3;
+	display: flex;
+	align-items: center;
+	min-height: 28px;
+	margin: 0 0 4px;
+	padding: 0 0 0 38px;
+	font-size: 1.1em;
+	line-height: 1.25;
 	font-weight: 700;
 }
 .k2loc .k2loc-card__title a { color: inherit; text-decoration: none; }
 .k2loc .k2loc-card__title a:hover,
 .k2loc .k2loc-card__title a:focus-visible { color: var(--k2loc-accent); text-decoration: underline; }
 .k2loc .k2loc-card__addr {
-	margin: 0 0 8px;
+	margin: 0 0 6px;
 	font-style: normal;
-	line-height: 1.45;
+	line-height: 1.4;
 }
 .k2loc .k2loc-card__line { display: block; }
 .k2loc .k2loc-card__links {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 4px 18px;
-	line-height: 1.45;
+	gap: 2px 14px;
+	line-height: 1.4;
 }
 .k2loc .k2loc-card__links a {
 	color: var(--k2loc-accent);
 	font-weight: 700;
 	text-decoration: none;
-	overflow-wrap: anywhere;
+	white-space: nowrap;
 }
 .k2loc .k2loc-card__links a:hover,
 .k2loc .k2loc-card__links a:focus-visible { text-decoration: underline; }
