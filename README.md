@@ -1,6 +1,6 @@
 # K2 Locations
 
-A lightweight WordPress plugin for one ordered list of office locations per site. The same list drives a Leaflet map with cards, a card list and a compact footer, so each office is edited in one place.
+A lightweight WordPress plugin for one ordered list of office locations per site. The same list drives a Leaflet map with cards, a map on its own and a card list, so each office is edited in one place.
 
 **Developed by [Yahor Buiniakou](https://github.com/buiniakou) / K2 Analytics.** License: GPL-2.0-or-later.
 
@@ -22,16 +22,15 @@ A lightweight WordPress plugin for one ordered list of office locations per site
 
 | Shortcode | Output |
 |---|---|
-| `[k2_locations]` | Map left, cards right (stacked on narrow screens) |
+| `[k2_locations]` | Map left, cards right (stacked on narrow screens). 1–3 cards stack beside the map at its height; 4+ form a grid. |
 | `[k2_locations layout="map"]` | Map only (text list without JS) |
-| `[k2_locations layout="list"]` | Cards only |
-| `[k2_locations layout="footer"]` | Compact name / address / phone links |
+| `[k2_locations layout="list"]` | Cards only, filling the row and wrapping responsively |
 
-Optional attributes are `heading="h2|h3|h4|h5|h6|p|div"` (card title tag, default `h3`) and `map_label="…"` (the map's accessible name). Put section titles, padding and buttons around the shortcode in your page builder.
+Optional attributes: `height="compact|standard|tall"` (map height: 300 / 380 / 480px on desktop, 240 / 300 / 360px on phones; the site default is set in Settings → Locations) and `map_label="…"` (the map's accessible name). Card titles are `h3`. Put section titles, padding and buttons around the shortcode in your page builder.
 
 ## Installation
 
-1. Download `k2-locations-1.0.1.zip` from [Releases](../../releases).
+1. Download `k2-locations-1.1.0.zip` from [Releases](../../releases).
 2. Go to **Plugins → Add New Plugin → Upload Plugin**, then activate.
 3. Add locations in **Settings → Locations**, or import a JSON file in the format the Export button produces.
 4. Place the shortcode. If you used an inline map snippet before, remove it so the map isn't shown twice.
@@ -43,6 +42,12 @@ Optional attributes are `heading="h2|h3|h4|h5|h6|p|div"` (card title tag, defaul
 - CSS custom properties on `.k2loc`: `--k2loc-accent`, `--k2loc-card-bg`, `--k2loc-radius`, `--k2loc-gap`, `--k2loc-card-gap`, `--k2loc-card-min` (minimum card width, default 230px), `--k2loc-tile-filter`.
 
 ## Changelog
+
+### 1.1.0
+- Map height presets (Compact, Standard, Tall): site default in Settings → Locations, `height="…"` per shortcode, and in the Flatsome element.
+- Beside the map, 1–3 cards stack in one column and stretch to the map height; 4+ form a grid.
+- Cards-only layout fills the row and wraps responsively.
+- Removed the footer layout and the card title tag option (titles are always `h3`). Old shortcodes using them still render; `layout="footer"` now shows map and cards.
 
 ### 1.0.1
 - More compact cards: 2×2 grid beside the map on desktop, number on the title line, tighter padding and text. The map-and-cards block is about half as tall.

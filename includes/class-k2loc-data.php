@@ -15,6 +15,18 @@ class K2loc_Data {
 	const OPTION        = 'k2loc_settings';
 	const DEFAULT_COLOR = '#196BD7';
 	const MAX_LOCATIONS = 100;
+	const DEFAULT_HEIGHT = 'compact';
+
+	/**
+	 * Map height presets: key => label. Pixel values live in the stylesheet.
+	 *
+	 * @var array<string,string>
+	 */
+	const HEIGHTS = array(
+		'compact'  => 'Compact',
+		'standard' => 'Standard',
+		'tall'     => 'Tall',
+	);
 
 	/**
 	 * Location fields with their maximum lengths.
@@ -44,6 +56,7 @@ class K2loc_Data {
 			'version'   => 1,
 			'rev'       => 0,
 			'accent'    => self::DEFAULT_COLOR,
+			'height'    => self::DEFAULT_HEIGHT,
 			'locations' => array(),
 		);
 	}
@@ -65,22 +78,25 @@ class K2loc_Data {
 		$color              = sanitize_hex_color( (string) $settings['accent'] );
 		$settings['accent'] = $color ? $color : self::DEFAULT_COLOR;
 		$settings['rev']    = (int) $settings['rev'];
+		$settings['height'] = self::validate_height( $settings['height'] ) ?? self::DEFAULT_HEIGHT;
 		return $settings;
 	}
 
 	/**
-	 * Save already-validated locations and accent, bumping the revision.
+	 * Save already-validated locations, accent and map height, bumping the revision.
 	 *
-	 * @param array  $locations Validated locations.
-	 * @param string $accent    Validated hex colour.
+	 * @param array       $locations Validated locations.
+	 * @param string      $accent    Validated hex colour.
+	 * @param string|null $height    Validated height preset, or null to keep the current one.
 	 * @return array Saved settings.
 	 */
-	public static function save( array $locations, $accent ) {
+	public static function save( array $locations, $accent, $height = null ) {
 		$current  = self::get();
 		$settings = array(
 			'version'   => 1,
 			'rev'       => $current['rev'] + 1,
 			'accent'    => $accent,
+			'height'    => null === $height ? $current['height'] : $height,
 			'locations' => array_values( $locations ),
 		);
 		update_option( self::OPTION, $settings, true );
@@ -256,6 +272,20 @@ class K2loc_Data {
 			return 'tel:+' . $digits;
 		}
 		return 'tel:' . $digits;
+	}
+
+	/**
+	 * Validate a map height preset.
+	 *
+	 * @param mixed $value Input.
+	 * @return string|null Preset key, or null when invalid. Empty input means the default.
+	 */
+	public static function validate_height( $value ) {
+		$value = is_string( $value ) ? strtolower( trim( $value ) ) : '';
+		if ( '' === $value ) {
+			return self::DEFAULT_HEIGHT;
+		}
+		return array_key_exists( $value, self::HEIGHTS ) ? $value : null;
 	}
 
 	/**

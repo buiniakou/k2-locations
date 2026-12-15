@@ -12,8 +12,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class K2loc_Frontend {
 
-	const LAYOUTS  = array( 'full', 'map', 'list', 'footer' );
-	const HEADINGS = array( 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div' );
+	const LAYOUTS = array( 'full', 'map', 'list' );
 
 	/**
 	 * Register hooks.
@@ -160,21 +159,22 @@ class K2loc_Frontend {
 	 * @return string
 	 */
 	public static function shortcode( $atts ) {
-		$atts = shortcode_atts(
+		$settings = K2loc_Data::get();
+		$atts     = shortcode_atts(
 			array(
 				'layout'    => 'full',
-				'heading'   => 'h3',
+				'height'    => '',
 				'map_label' => __( 'Map of our locations', 'k2-locations' ),
 			),
 			$atts,
 			'k2_locations'
 		);
 
-		$layout  = strtolower( trim( (string) $atts['layout'] ) );
-		$layout  = in_array( $layout, self::LAYOUTS, true ) ? $layout : 'full';
-		$heading = strtolower( trim( (string) $atts['heading'] ) );
-		$heading = in_array( $heading, self::HEADINGS, true ) ? $heading : 'h3';
-		$label   = sanitize_text_field( (string) $atts['map_label'] );
+		$layout = strtolower( trim( (string) $atts['layout'] ) );
+		$layout = in_array( $layout, self::LAYOUTS, true ) ? $layout : 'full';
+		$height = strtolower( trim( (string) $atts['height'] ) );
+		$height = array_key_exists( $height, K2loc_Data::HEIGHTS ) ? $height : $settings['height'];
+		$label  = sanitize_text_field( (string) $atts['map_label'] );
 
 		$locations = K2loc_Data::enabled_locations();
 		if ( ! $locations ) {
@@ -184,24 +184,18 @@ class K2loc_Frontend {
 			return '';
 		}
 
-		$settings = K2loc_Data::get();
-		$style    = '--k2loc-accent:' . $settings['accent'] . ';';
+		$style = '--k2loc-accent:' . $settings['accent'] . ';';
+		$attrs = ' style="' . esc_attr( $style ) . '"';
+		$h     = ' k2loc--h-' . $height;
 
 		wp_enqueue_style( 'k2loc' );
 
-		if ( 'footer' === $layout ) {
-			return self::render_footer( $locations, $style );
+		if ( 'list' === $layout || ( 'full' === $layout && ! self::has_coordinates( $locations ) ) ) {
+			// Cards only; also used when no location has coordinates. No map assets.
+			return '<div class="k2loc k2loc--list"' . $attrs . '>' . self::render_cards( $locations ) . '</div>';
 		}
-		if ( 'list' === $layout ) {
-			return '<div class="k2loc k2loc--list" style="' . esc_attr( $style ) . '">' . self::render_cards( $locations, $heading ) . '</div>';
-		}
-
-		$with_map = self::has_coordinates( $locations );
-		if ( ! $with_map ) {
-			// No coordinates at all: no map assets, contact information only.
-			return 'map' === $layout
-				? self::render_footer( $locations, $style, 'k2loc--footer k2loc--nomap' )
-				: '<div class="k2loc k2loc--list" style="' . esc_attr( $style ) . '">' . self::render_cards( $locations, $heading ) . '</div>';
+		if ( ! self::has_coordinates( $locations ) ) {
+			return self::render_compact_list( $locations, 'k2loc k2loc--compact', $style );
 		}
 
 		self::register_map_script();
@@ -212,15 +206,17 @@ class K2loc_Frontend {
 		$cfg = '<script type="application/json" class="k2loc__config">' . wp_json_encode( self::map_config( $locations ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ) . '</script>';
 
 		if ( 'map' === $layout ) {
-			return '<div class="k2loc k2loc--map k2loc--static" style="' . esc_attr( $style ) . '" data-k2loc-map>'
+			return '<div class="k2loc k2loc--map k2loc--static' . $h . '"' . $attrs . ' data-k2loc-map>'
 				. $map
-				. self::render_footer( $locations, '', 'k2loc-fallback' )
+				. self::render_compact_list( $locations, 'k2loc-fallback' )
 				. $cfg
 				. '</div>';
 		}
 
-		return '<div class="k2loc k2loc--full k2loc--static" style="' . esc_attr( $style ) . '" data-k2loc-map>'
-			. '<div class="k2loc__inner">' . $map . self::render_cards( $locations, $heading ) . '</div>'
+		// Beside the map, up to 3 cards stack in one column; 4+ flow into a grid.
+		$cols = count( $locations ) <= 3 ? ' k2loc--stack' : ' k2loc--grid';
+		return '<div class="k2loc k2loc--full k2loc--static' . $h . $cols . '"' . $attrs . ' data-k2loc-map>'
+			. '<div class="k2loc__inner">' . $map . self::render_cards( $locations ) . '</div>'
 			. $cfg
 			. '</div>';
 	}
@@ -296,11 +292,12 @@ class K2loc_Frontend {
 	/**
 	 * Cards (server-rendered, usable without JavaScript).
 	 *
-	 * @param array  $locations Locations.
-	 * @param string $heading   Title tag.
+	 * Card titles are h3: location names sit under the section heading the page builder provides.
+	 *
+	 * @param array $locations Locations.
 	 * @return string
 	 */
-	private static function render_cards( array $locations, $heading ) {
+	private static function render_cards( array $locations ) {
 		$html = '<ol class="k2loc-cards">';
 		foreach ( $locations as $loc ) {
 			$n     = (int) $loc['number'];
@@ -319,9 +316,9 @@ class K2loc_Frontend {
 			$links = self::phone_link( $loc['phone'], 'k2loc-card__tel' ) . self::profile_link( $loc['profile_url'], 'k2loc-card__gmaps' );
 
 			$html .= '<li class="k2loc-card" data-k2loc-n="' . $n . '">'
-				. '<span class="k2loc-card__num" aria-hidden="true">' . $n . '</span>'
 				. '<div class="k2loc-card__body">'
-				. '<' . $heading . ' class="k2loc-card__title">' . $title . '</' . $heading . '>'
+				. '<span class="k2loc-card__num" aria-hidden="true">' . $n . '</span>'
+				. '<h3 class="k2loc-card__title">' . $title . '</h3>'
 				. ( '' !== $addr ? '<address class="k2loc-card__addr">' . $addr . '</address>' : '' )
 				. ( '' !== $links ? '<div class="k2loc-card__links">' . $links . '</div>' : '' )
 				. '</div></li>';
@@ -330,16 +327,15 @@ class K2loc_Frontend {
 	}
 
 	/**
-	 * Compact footer list (also the no-map fallback for layout="map"). No map assets.
+	 * Compact text list: the no-JavaScript fallback for layout="map", and layout="map" without coordinates.
 	 *
 	 * @param array  $locations Locations.
+	 * @param string $classes   Wrapper classes.
 	 * @param string $style     Inline style for the wrapper ('' for none).
-	 * @param string $extra     Extra classes.
 	 * @return string
 	 */
-	private static function render_footer( array $locations, $style, $extra = 'k2loc--footer' ) {
-		$root  = 'k2loc-fallback' === $extra ? 'k2loc-fallback' : 'k2loc ' . $extra;
-		$html  = '<ul class="' . esc_attr( $root ) . '"' . ( '' !== $style ? ' style="' . esc_attr( $style ) . '"' : '' ) . '>';
+	private static function render_compact_list( array $locations, $classes, $style = '' ) {
+		$html  = '<ul class="' . esc_attr( $classes ) . '"' . ( '' !== $style ? ' style="' . esc_attr( $style ) . '"' : '' ) . '>';
 		foreach ( $locations as $loc ) {
 			$href = K2loc_Data::page_href( $loc['page_url'] );
 			$name = '' !== $href
@@ -382,14 +378,18 @@ class K2loc_Frontend {
 							'full'   => __( 'Map and cards', 'k2-locations' ),
 							'map'    => __( 'Map only', 'k2-locations' ),
 							'list'   => __( 'Cards only', 'k2-locations' ),
-							'footer' => __( 'Footer (compact)', 'k2-locations' ),
 						),
 					),
-					'heading' => array(
+					'height' => array(
 						'type'    => 'select',
-						'heading' => __( 'Card title tag', 'k2-locations' ),
-						'default' => 'h3',
-						'options' => array_combine( self::HEADINGS, self::HEADINGS ),
+						'heading' => __( 'Map height', 'k2-locations' ),
+						'default' => '',
+						'options' => array(
+							''         => __( 'Site default (Settings → Locations)', 'k2-locations' ),
+							'compact'  => __( 'Compact', 'k2-locations' ),
+							'standard' => __( 'Standard', 'k2-locations' ),
+							'tall'     => __( 'Tall', 'k2-locations' ),
+						),
 					),
 				),
 			)

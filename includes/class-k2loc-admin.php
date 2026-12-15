@@ -139,6 +139,11 @@ class K2loc_Admin {
 			$messages[] = __( 'Accent color must be a hex color such as #196BD7.', 'k2-locations' );
 			$accent     = sanitize_text_field( $accent_raw );
 		}
+		$height = K2loc_Data::validate_height( $post['height'] ?? '' );
+		if ( null === $height ) {
+			$messages[] = __( 'Choose a map height.', 'k2-locations' );
+			$height     = K2loc_Data::DEFAULT_HEIGHT;
+		}
 
 		$raw_rows = isset( $post['locations'] ) && is_array( $post['locations'] ) ? $post['locations'] : array();
 		foreach ( $raw_rows as $key => $raw ) {
@@ -201,6 +206,7 @@ class K2loc_Admin {
 				self::form_key(),
 				array(
 					'accent'   => $accent,
+					'height'   => $height,
 					'rows'     => $rows,
 					'errors'   => $errors,
 					'rev'      => $current['rev'],
@@ -222,7 +228,7 @@ class K2loc_Admin {
 			}
 			$final[] = $row;
 		}
-		K2loc_Data::save( $final, $accent );
+		K2loc_Data::save( $final, $accent, $height );
 		delete_transient( self::form_key() );
 
 		self::notice( 'success', array( $moved_key ? __( 'Order updated and saved.', 'k2-locations' ) : __( 'Locations saved.', 'k2-locations' ) ) );
@@ -289,6 +295,14 @@ class K2loc_Admin {
 			}
 		}
 
+		$height = null; // Keep the current height unless the file sets one.
+		if ( isset( $data['height'] ) ) {
+			$height = K2loc_Data::validate_height( $data['height'] );
+			if ( null === $height ) {
+				$messages[] = __( '"height" must be compact, standard or tall.', 'k2-locations' );
+			}
+		}
+
 		$clean_list = array();
 		$labels     = array(
 			'name'        => __( 'Display name', 'k2-locations' ),
@@ -337,7 +351,7 @@ class K2loc_Admin {
 			self::redirect( 'k2loc-import' );
 		}
 
-		K2loc_Data::save( $clean_list, $accent );
+		K2loc_Data::save( $clean_list, $accent, $height );
 		delete_transient( self::form_key() );
 		self::notice(
 			'success',
@@ -371,6 +385,7 @@ class K2loc_Admin {
 			array(
 				'k2loc_version' => 1,
 				'accent'        => $settings['accent'],
+				'height'        => $settings['height'],
 				'locations'     => $locations,
 			),
 			JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
@@ -430,12 +445,14 @@ class K2loc_Admin {
 
 		if ( is_array( $form ) ) {
 			$accent   = (string) $form['accent'];
+			$height   = (string) ( $form['height'] ?? $settings['height'] );
 			$rows     = (array) $form['rows'];
 			$errors   = (array) $form['errors'];
 			$rev      = (int) $form['rev'];
 			$conflict = ! empty( $form['conflict'] );
 		} else {
 			$accent   = $settings['accent'];
+			$height   = $settings['height'];
 			$rows     = array();
 			foreach ( $settings['locations'] as $loc ) {
 				$rows[ $loc['id'] ] = $loc;
@@ -476,6 +493,20 @@ class K2loc_Admin {
 					</span>
 					<span id="k2loc-accent-help" class="description"><?php esc_html_e( 'Numbered circles, pins and links. Default #196BD7.', 'k2-locations' ); ?></span>
 				</p>
+				<fieldset class="k2loc-field k2loc-field--height">
+					<legend><?php esc_html_e( 'Map height', 'k2-locations' ); ?></legend>
+					<?php
+					$height_help = array(
+						'compact'  => __( 'Compact: 300px on desktop, 240px on phones', 'k2-locations' ),
+						'standard' => __( 'Standard: 380px on desktop, 300px on phones', 'k2-locations' ),
+						'tall'     => __( 'Tall: 480px on desktop, 360px on phones', 'k2-locations' ),
+					);
+					foreach ( $height_help as $key => $text ) :
+						?>
+						<label class="k2loc-radio"><input type="radio" name="k2loc[height]" value="<?php echo esc_attr( $key ); ?>" <?php checked( $height, $key ); ?>> <?php echo esc_html( $text ); ?></label>
+					<?php endforeach; ?>
+					<p class="description"><?php esc_html_e( 'Site default. Beside the map, cards stretch to the same height; if the cards need more room, the map grows to match. Override per page with height="compact|standard|tall".', 'k2-locations' ); ?></p>
+				</fieldset>
 
 				<h2><?php esc_html_e( 'Locations', 'k2-locations' ); ?></h2>
 				<div class="k2loc-rows" data-k2loc-rows>
@@ -520,15 +551,15 @@ class K2loc_Admin {
 
 			<hr>
 			<h2><?php esc_html_e( 'Shortcodes', 'k2-locations' ); ?></h2>
-			<p><?php esc_html_e( 'Paste into a Shortcode block, a Flatsome UX Builder text/HTML element, or a footer block. Add section titles, padding and buttons around it in the page builder.', 'k2-locations' ); ?></p>
+			<p><?php esc_html_e( 'Paste into a Shortcode block or a Flatsome UX Builder text element (or use the K2 Locations element). Add section titles, padding and buttons around it in the page builder.', 'k2-locations' ); ?></p>
 			<table class="widefat striped k2loc-codes">
 				<tbody>
 				<?php
 				$codes = array(
 					'[k2_locations]'                 => __( 'Map on the left, cards on the right (stacks on narrow screens).', 'k2-locations' ),
 					'[k2_locations layout="map"]'    => __( 'Map only.', 'k2-locations' ),
-					'[k2_locations layout="list"]'   => __( 'Cards only, no map assets.', 'k2-locations' ),
-					'[k2_locations layout="footer"]' => __( 'Compact text links for the footer, no map assets.', 'k2-locations' ),
+					'[k2_locations layout="list"]'   => __( 'Cards only, filling the row (no map assets).', 'k2-locations' ),
+					'[k2_locations height="tall"]'   => __( 'Any layout with a different map height: compact, standard or tall.', 'k2-locations' ),
 				);
 				$i     = 0;
 				foreach ( $codes as $code => $desc ) :
@@ -543,7 +574,7 @@ class K2loc_Admin {
 				</tbody>
 			</table>
 			<p class="description">
-				<?php esc_html_e( 'Optional attributes: heading="h2|h3|h4|h5|h6|p" for card titles (default h3) and map_label="…" for the map’s accessible name.', 'k2-locations' ); ?>
+				<?php esc_html_e( 'Optional: map_label="…" sets the map’s accessible name (default “Map of our locations”).', 'k2-locations' ); ?>
 			</p>
 
 			<hr>

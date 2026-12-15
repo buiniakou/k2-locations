@@ -3,21 +3,20 @@ Contributors: Yahor Buiniakou (K2 Analytics)
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.1.0
 License: GPLv2 or later
 
-One ordered list of office locations per site, shown as a Leaflet map with cards, a card list or a compact footer.
+One ordered list of office locations per site, shown as a Leaflet map with cards, a map on its own, or cards on their own.
 
 == Description ==
 
-Manage locations under Settings → Locations. Use the shortcode anywhere: the Shortcode block, a Flatsome UX Builder text element or a footer block.
+Manage locations under Settings → Locations. Use the shortcode anywhere: the Shortcode block or a Flatsome UX Builder text element (an optional K2 Locations element is added when Flatsome is active).
 
-* [k2_locations]                 Map left, cards right (stacked on narrow screens)
-* [k2_locations layout="map"]    Map only
-* [k2_locations layout="list"]   Cards only (no map assets)
-* [k2_locations layout="footer"] Compact text links (no map assets)
+* [k2_locations]               Map left, cards right (stacked on narrow screens). 1–3 cards stack beside the map; 4+ form a grid.
+* [k2_locations layout="map"]  Map only
+* [k2_locations layout="list"] Cards only, filling the row (no map assets)
 
-Optional attributes: heading="h2|h3|h4|h5|h6|p|div" (card title tag, default h3), map_label="…" (accessible name of the map).
+Optional attributes: height="compact|standard|tall" (map height; default is set under Settings → Locations: compact 300px, standard 380px, tall 480px on desktop), map_label="…" (accessible name of the map). Card titles are h3.
 
 No Flatsome, ACF, Google API key or page builder is required. No client data is added on activation.
 
@@ -42,6 +41,12 @@ CSS custom properties on .k2loc: --k2loc-accent, --k2loc-card-bg, --k2loc-radius
 Leaflet 1.9.4, BSD-2-Clause, bundled in assets/vendor/leaflet (see LICENSE there).
 
 == Changelog ==
+
+= 1.1.0 =
+* Map height presets: Compact, Standard, Tall. Site default under Settings → Locations; per shortcode with height="…"; also in the Flatsome element.
+* Beside the map, 1–3 cards stack in one column and stretch to the map height; 4+ form a grid.
+* Cards-only layout fills the row and wraps responsively.
+* Removed the footer layout and the card title tag option (titles are always h3). Old shortcodes with these attributes still render: layout="footer" now shows map and cards.
 
 = 1.0.1 =
 * More compact cards: cards flow into a 2×2 grid beside the map on desktop, the number sits on the title line, tighter padding and text. Map minimum height 320px. The map-and-cards block is about half as tall.

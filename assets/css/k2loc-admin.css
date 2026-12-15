@@ -46,3 +46,7 @@
 @media (max-width: 600px) {
 	.k2loc-admin .k2loc-field--wide { grid-column: auto; }
 }
+
+.k2loc-admin .k2loc-field--height { margin: 8px 0 12px; padding: 0; border: 0; }
+.k2loc-admin .k2loc-field--height legend { font-weight: 600; margin-bottom: 4px; padding: 0; }
+.k2loc-admin .k2loc-radio { display: block; margin: 4px 0; }
