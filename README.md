@@ -16,7 +16,7 @@ A lightweight WordPress plugin for one ordered list of office locations per site
   - zoom doesn't reset when a popup opens or after the visitor pans
   - works with several instances per page, hidden tabs and resizing
   - nearby pins are spread apart so they don't overlap
-- **Assets load only when needed**: list and footer layouts load no map assets, and Leaflet loads once per page. CSS is scoped under `.k2loc` and inherits theme typography. No dependency on Flatsome, ACF, Google API keys or a page builder. When Flatsome's UX Builder is present, an optional element is added.
+- **Assets load only when needed**: the cards-only layout loads no map assets, and Leaflet loads once per page. CSS is scoped under `.k2loc` and inherits theme typography. No dependency on Flatsome, ACF, Google API keys or a page builder. When Flatsome's UX Builder is present, an optional element is added.
 
 ## Shortcodes
 
